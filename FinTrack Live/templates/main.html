@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/bank.css">
+    <script src="/static/bank.js" defer></script>
+    <title>main_page</title>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">FINTRACK <span>PRIVATE BANKING</span><small>by AbuBank</small></a>
+  <nav class="site-nav" aria-label="Основная навигация">
+    <a href="/">Главная</a>
+    <a href="/history">История операций</a>
+    <a href="/option_page">Расчёты</a>
+    <a href="/library">Мои продукты</a>
+    <a href="/cabinet">Профиль</a>
+    <a href="/about">О проекте</a>
+  </nav>
+</header>
+
+<div class="page-shell">
+
+<div class="account-overview">
+  <p class="eyebrow">ЛИЧНЫЙ СЧЁТ</p>
+  <p class="balance-line">Баланс: <span data-count-up="{{ balance }}">{{ balance }}</span> {{ currency }}</p>
+  <h1>Обзор счёта</h1>
+</div>
+{% if random_rates %}
+<section class="rate-watch" aria-label="Курсы валют к валюте счёта">
+    <p class="eyebrow">КУРС К {{ currency }}</p>
+    <ul>
+        {% for item in random_rates %}
+        <li><span>1 {{ currency }}</span><strong>{{ "%.4f"|format(item.rate) }} {{ item.currency }}</strong></li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+<h2>Конвертация валюты</h2>
+<form method="post" action="/">
+    <select name="curr">
+    <option value="USD">USD / Доллар США</option>
+    <option value="EUR">EUR / Евро</option>
+    <option value="RUB">RUB / Российский рубль</option>
+    <option value="TJS" selected>TJS / Таджикский сомони</option>
+    <option value="UZS">UZS / Узбекский сум</option>
+    <option value="KZT">KZT / Казахстанский тенге</option>
+    <option value="KGS">KGS / Киргизский сом</option>
+    <option value="CNY">CNY / Китайский юань</option>
+    <option value="GBP">GBP / Британский фунт</option>
+    <option value="TRY">TRY / Турецкая лира</option>
+    <option value="AED">AED / Дирхам ОАЭ</option>
+    <option value="JPY">JPY / Японская иена</option>
+</select>
+    <button type="submit">Конвертировать</button>
+</form>
+{% if converted is defined %}
+<div class="conversion-result" aria-live="polite">
+    <span class="conversion-label">Результат конвертации</span>
+    <strong><span data-count-up="{{ converted }}">{{ "%.2f"|format(converted) }}</span> {{ curr }}</strong>
+</div>
+{% endif %}
+{% if look_cur is defined and look_reps is defined %}
+    <p class="tracked-rate">
+        <span>Курс отслеживаемой валюты</span>
+        <strong>1 {{ look_cur }} = {{ "%.4f"|format(look_reps[currency]) }} {{ currency }}</strong>
+    </p>
+{% endif %}
+<form class="tracked-currency-form" method="post" action="/track_cur">
+    <p>Отслеживаемые валюты</p>
+    <select class="tracked-currency-select" name="look_cur">
+    <option value="USD">USD / Доллар США</option>
+    <option value="EUR">EUR / Евро</option>
+    <option value="RUB">RUB / Российский рубль</option>
+    <option value="TJS" selected>TJS / Таджикский сомони</option>
+    <option value="UZS">UZS / Узбекский сум</option>
+    <option value="KZT">KZT / Казахстанский тенге</option>
+    <option value="KGS">KGS / Киргизский сом</option>
+    <option value="CNY">CNY / Китайский юань</option>
+    <option value="GBP">GBP / Британский фунт</option>
+    <option value="TRY">TRY / Турецкая лира</option>
+    <option value="AED">AED / Дирхам ОАЭ</option>
+    <option value="JPY">JPY / Японская иена</option>
+    </select>
+    <button type="submit">Выбрать</button>
+</form>
+
+<h2 class="section-title">Избранные кредиты</h2>
+<div class="favorite-list" aria-label="Список избранных кредитов">
+{% if specific %}
+    {% for credit in specific %}
+        <section class="favorite-item">
+            <h3>{{ credit["name"] }}</h3>
+            <p>Сумма: {{ credit["number"] }}</p>
+            <p>Ставка: {{ credit["procent"] }}%</p>
+            <p>Срок: {{ credit["time"] }} месяцев</p>
+            <p>Тип платежа: {{ credit["type_of_credit"] }}</p>
+        </section>
+    {% endfor %}
+{% else %}
+    <p class="favorite-empty">Нет избранных кредитов</p>
+{% endif %}
+</div>
+
+<h2 class="section-title">Избранные ипотеки</h2>
+<div class="favorite-list" aria-label="Список избранных ипотек">
+{% if specific_ipo %}
+    {% for ipoteca in specific_ipo %}
+        <section class="favorite-item">
+            <h3>{{ ipoteca["name_of_ipoteca"] }}</h3>
+            <p>Цена жилья: {{ ipoteca["sum_of_house"] }}</p>
+            <p>Первоначальный взнос: {{ ipoteca["first_sum"] }}</p>
+            <p>Тип платежа: {{ ipoteca["type_of_ipoteca"] }}</p>
+            <p>Ставка: {{ ipoteca["interest_rate"] }}%</p>
+            <p>Комиссия: {{ ipoteca["commission"] }}</p>
+            <p>Срок: {{ ipoteca["time_of_ipoteca"] }} лет</p>
+        </section>
+    {% endfor %}
+{% else %}
+    <p class="favorite-empty">Нет избранных ипотек</p>
+{% endif %}
+</div>
+
+<a href="/library"> <button>Кредиты и ипотеки</button></a>
+<a href="/option_page"><button>Меню опций</button></a>
+<a href="/cabinet"><button>Личный кабинет</button></a>
+<a href="/history"><button>История трат </button></a>
+</div>
+
+<footer class="site-footer">
+  <span>FINTRACK</span>
+  <div class="footer-links">
+    <a href="/about">О проекте</a>
+    <a href="/">Вернуться на главную</a>
+  </div>
+</footer>
+</body>
+</html>

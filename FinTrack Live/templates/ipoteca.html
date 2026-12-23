@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/bank.css">
+    <script src="/static/bank.js" defer></script>
+    <title>Страница ипотеки</title>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">FINTRACK <span>PRIVATE BANKING</span><small>by AbuBank</small></a>
+  <nav class="site-nav" aria-label="Основная навигация">
+    <a href="/">Главная</a>
+    <a href="/history">История операций</a>
+    <a href="/option_page">Расчёты</a>
+    <a href="/library">Мои продукты</a>
+    <a href="/cabinet">Профиль</a>
+    <a href="/about">О проекте</a>
+  </nav>
+</header>
+
+<div class="page-shell">
+    <form method="post">
+        <label>
+            Название ипотеки
+            <input name="name_of_ipoteca" type="text"
+                   placeholder="Например, квартира на улице Рудаки">
+        </label>
+
+        <label>
+            Цена квартиры или дома
+            <input name="sum_of_house" type="number" placeholder="Введите стоимость жилья"
+                   min="0.01" step="0.01" required>
+        </label>
+
+        <label>
+            Первоначальный взнос
+            <input name="first_sum" type="number" placeholder="Введите первоначальный взнос"
+                   min="0" step="0.01" required>
+        </label>
+
+        <label>
+            Тип погашения
+            <select name="type_of_ipoteca" required>
+                <option value="annuity">Аннуитетный платёж</option>
+                <option value="dif">Дифференцированный платёж</option>
+            </select>
+        </label>
+
+        <label>
+            Процентная ставка, годовых
+            <input name="interest_rate" type="number" placeholder="Например, 12.5"
+                   min="0" step="0.01" required>
+        </label>
+
+        <label>
+            Комиссия и страховка
+            <input name="commission" type="number" placeholder="Сумма комиссии, если есть"
+                   min="0" step="0.01" value="0">
+        </label>
+
+        <label>
+            Срок в годах
+            <input name="time_of_ipoteca" type="number" placeholder="Срок в годах"
+                   min="1" step="1" required>
+        </label>
+    <label for="special">Показывать в главном меню?</label>
+<select id="special" name="special" required>
+    <option value="yes">Отслеживаемый</option>
+    <option value="no">Не отслеживаемый</option>
+</select>
+        <button type="submit">Подтвердить</button>
+    </form>
+    <{% if first_payment is defined %}
+    {% if type_of_ipoteca == "annuity" %}
+        <p>Ежемесячный платёж:
+            {{ "%.2f"|format(monthly_payment) }} </p>
+    {% else %}
+        <p>Первый платёж:
+            {{ "%.2f"|format(first_payment) }} </p>
+        <p>Последний платёж:
+            {{ "%.2f"|format(last_payment) }} </p>
+    {% endif %}
+
+    <p>Всего выплат с процентами:
+        {{ "%.2f"|format(total_payments) }} </p>
+    <p>Переплата по процентам:
+        {{ "%.2f"|format(total_interest) }} </p>
+    <p>Всего с комиссией:
+        {{ "%.2f"|format(total_with_commission) }} </p>
+{% endif %}
+    <a class="back-link" href="/option_page">Назад к расчётам</a>
+</div>
+
+<footer class="site-footer">
+  <span>FINTRACK</span>
+  <div class="footer-links">
+    <a href="/about">О проекте</a>
+    <a href="/">Вернуться на главную</a>
+  </div>
+</footer>
+</body>
+</html>

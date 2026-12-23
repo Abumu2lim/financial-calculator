@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/bank.css">
+    <script src="/static/bank.js" defer></script>
+    <title>Личный кабинет</title>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">FINTRACK <span>PRIVATE BANKING</span><small>by AbuBank</small></a>
+  <nav class="site-nav" aria-label="Основная навигация">
+    <a href="/">Главная</a>
+    <a href="/history">История операций</a>
+    <a href="/option_page">Расчёты</a>
+    <a href="/library">Мои продукты</a>
+    <a href="/cabinet">Профиль</a>
+    <a href="/about">О проекте</a>
+  </nav>
+</header>
+
+<div class="page-shell">
+<p class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</p>
+<h1>{{ name }} {{ surname }}</h1>
+<section class="profile-details">
+    <p><strong>Возраст</strong><span>{{ age }}</span></p>
+    <p><strong>Баланс</strong><span>{{ balance }} {{ currency }}</span></p>
+</section>
+
+<section class="about-panel">
+    <h2>Обо мне</h2>
+    {% if about_me %}
+        <p class="about-text">{{ about_me }}</p>
+    {% else %}
+        <p class="about-empty">Здесь пока ничего нет. Добавьте короткую справку о себе.</p>
+    {% endif %}
+    <form method="post" action="/cabinet">
+        <label for="about_mee">Ваша справка</label>
+        <textarea id="about_mee" name="about_mee" rows="5" maxlength="1000" placeholder="Расскажите немного о себе" required>{{ about_me or '' }}</textarea>
+        <button type="submit">Сохранить</button>
+    </form>
+</section>
+<div class="cabinet-actions">
+    <a href="/"><button type="button">Назад</button></a>
+    <form action="/logout" method="get">
+        <button type="submit" class="button-danger">Выйти из аккаунта</button>
+    </form>
+</div>
+</div>
+
+<footer class="site-footer">
+  <span>FINTRACK</span>
+  <div class="footer-links">
+    <a href="/about">О проекте</a>
+    <a href="/">Вернуться на главную</a>
+  </div>
+</footer>
+</body>
+</html>

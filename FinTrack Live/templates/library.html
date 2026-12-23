@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/bank.css">
+    <script src="/static/bank.js" defer></script>
+    <title>Кредиты и ипотеки</title>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">FINTRACK <span>PRIVATE BANKING</span><small>by AbuBank</small></a>
+  <nav class="site-nav" aria-label="Основная навигация">
+    <a href="/">Главная</a>
+    <a href="/history">История операций</a>
+    <a href="/option_page">Расчёты</a>
+    <a href="/library">Мои продукты</a>
+    <a href="/cabinet">Профиль</a>
+    <a href="/about">О проекте</a>
+  </nav>
+</header>
+
+<main class="page-shell library-page">
+    <p class="eyebrow">МОИ ФИНАНСОВЫЕ ПРОДУКТЫ</p>
+    <h1>Кредиты и ипотеки</h1>
+
+    <nav class="library-tabs" aria-label="Статус продуктов">
+        <a href="/library" {% if tab == "active" %}aria-current="page"{% endif %}>Активные</a>
+        <a href="/library?tab=completed" {% if tab == "completed" %}aria-current="page"{% endif %}>Завершённые</a>
+    </nav>
+    <div class="report-actions">
+        <a class="back-link" href="/reports/credits.pdf">Скачать PDF кредитов</a>
+        <a class="back-link" href="/reports/ipotecas.pdf">Скачать PDF ипотек</a>
+    </div>
+
+    <section class="product-group">
+        <h2>Кредиты</h2>
+        {% if credits %}
+            {% for credit in credits %}
+                <article class="product-item">
+                    <h3>{{ credit["name"] }}</h3>
+                    <dl class="product-details">
+                        <div><dt>Сумма</dt><dd>{{ credit["number"] }}</dd></div>
+                        <div><dt>Ставка</dt><dd>{{ credit["procent"] }}%</dd></div>
+                        <div><dt>Срок</dt><dd>{{ credit["time"] }} месяцев</dd></div>
+                        <div><dt>Тип платежа</dt><dd>{{ credit["type_of_credit"] }}</dd></div>
+                    </dl>
+                    <div class="product-actions">
+                        {% if tab == "active" %}
+                        <form method="post" action="/library/credit/{{ credit['id'] }}/complete">
+                            <button type="submit">Завершить</button>
+                        </form>
+                        {% endif %}
+                        <form method="post" action="/library/credit/{{ credit['id'] }}/delete?tab={{ tab }}">
+                            <button class="button-danger" type="submit">Удалить</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        {% else %}
+            <p class="empty-state">{% if tab == "active" %}Активных кредитов пока нет.{% else %}Завершённых кредитов пока нет.{% endif %}</p>
+        {% endif %}
+    </section>
+
+    <section class="product-group">
+        <h2>Ипотеки</h2>
+        {% if ipotecas %}
+            {% for ipoteca in ipotecas %}
+                <article class="product-item">
+                    <h3>{{ ipoteca["name_of_ipoteca"] }}</h3>
+                    <dl class="product-details">
+                        <div><dt>Цена жилья</dt><dd>{{ ipoteca["sum_of_house"] }}</dd></div>
+                        <div><dt>Первоначальный взнос</dt><dd>{{ ipoteca["first_sum"] }}</dd></div>
+                        <div><dt>Тип платежа</dt><dd>{{ ipoteca["type_of_ipoteca"] }}</dd></div>
+                        <div><dt>Ставка</dt><dd>{{ ipoteca["interest_rate"] }}%</dd></div>
+                        <div><dt>Комиссия</dt><dd>{{ ipoteca["commission"] }}</dd></div>
+                        <div><dt>Срок</dt><dd>{{ ipoteca["time_of_ipoteca"] }} лет</dd></div>
+                    </dl>
+                    <div class="product-actions">
+                        {% if tab == "active" %}
+                        <form method="post" action="/library/ipoteca/{{ ipoteca['id'] }}/complete">
+                            <button type="submit">Завершить</button>
+                        </form>
+                        {% endif %}
+                        <form method="post" action="/library/ipoteca/{{ ipoteca['id'] }}/delete?tab={{ tab }}">
+                            <button class="button-danger" type="submit">Удалить</button>
+                        </form>
+                    </div>
+                </article>
+            {% endfor %}
+        {% else %}
+            <p class="empty-state">{% if tab == "active" %}Активных ипотек пока нет.{% else %}Завершённых ипотек пока нет.{% endif %}</p>
+        {% endif %}
+    </section>
+
+    <a class="back-link" href="/">Назад на главную</a>
+</main>
+
+<footer class="site-footer">
+  <span>FINTRACK</span>
+  <div class="footer-links">
+    <a href="/about">О проекте</a>
+    <a href="/">Вернуться на главную</a>
+  </div>
+</footer>
+</body>
+</html>

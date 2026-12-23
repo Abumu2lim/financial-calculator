@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/bank.css">
+    <script src="/static/bank.js" defer></script>
+    <title>credit</title>
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">FINTRACK <span>PRIVATE BANKING</span><small>by AbuBank</small></a>
+  <nav class="site-nav" aria-label="Основная навигация">
+    <a href="/">Главная</a>
+    <a href="/history">История операций</a>
+    <a href="/option_page">Расчёты</a>
+    <a href="/library">Мои продукты</a>
+    <a href="/cabinet">Профиль</a>
+    <a href="/about">О проекте</a>
+  </nav>
+</header>
+
+<div class="page-shell">
+<form method="post">
+    <input name="name_of_credit" type="text" placeholder="Например, потребительский кредит" aria-label="Название кредита" required>
+    <input type="number" name="num_of_credit" placeholder="Сумма кредита" aria-label="Сумма кредита" required>
+    <input type="number" name="time_of_credit" placeholder="Срок в месяцах" aria-label="Срок кредита в месяцах" required>
+    <input type="number" name="procent_of_credit" placeholder="Ставка, % годовых" aria-label="Процентная ставка в год" required>
+    <select name="type_of_credit" required>
+        <option value="annuity">Аннуитетный платёж</option>
+        <option value="dif">Дифференцированный платёж</option>
+    </select>
+<label for="special">Показывать в главном меню?</label>
+<select id="special" name="special" required>
+    <option value="yes">Отслеживаемый</option>
+    <option value="no">Не отслеживаемый</option>
+</select>
+    <button type="submit">Рассчитать кредит</button>
+</form>
+<a href="/option_page"><button>Назад</button></a>
+{% if tot_credit %}
+    {% if type_of_credit == "annuity" %}
+        <h2>Аннуитетный платёж</h2>
+        <p>
+            Сумма, которую нужно выплачивать каждый месяц:
+            {{ "%.2f"|format(monthly_payment) }}
+        </p>
+    {% else %}
+        <h2>Дифференцированные платежи</h2>
+        <ul>
+            {% for payment in tot_credit %}
+                <li>
+                    Месяц {{ loop.index }}:
+                    {{ "%.2f"|format(payment) }}
+                </li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <p>
+        Общая сумма выплат с процентами:
+        {{ "%.2f"|format(total_paid) }}
+    </p>
+    <p>
+    Сумма переплаты за кредит:
+    {{ "%.2f"|format(losted_money) }}
+</p>
+{% endif %}
+</div>
+
+<footer class="site-footer">
+  <span>FINTRACK</span>
+  <div class="footer-links">
+    <a href="/about">О проекте</a>
+    <a href="/">Вернуться на главную</a>
+  </div>
+</footer>
+</body>
+</html>

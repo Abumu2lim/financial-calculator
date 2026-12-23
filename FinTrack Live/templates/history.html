@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="/static/bank.css">
+    <script src="/static/bank.js" defer></script>
+    <title>История трат</title>
+    
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="/">FINTRACK <span>PRIVATE BANKING</span><small>by AbuBank</small></a>
+  <nav class="site-nav" aria-label="Основная навигация">
+    <a href="/">Главная</a>
+    <a href="/history">История операций</a>
+    <a href="/option_page">Расчёты</a>
+    <a href="/library">Мои продукты</a>
+    <a href="/cabinet">Профиль</a>
+    <a href="/about">О проекте</a>
+  </nav>
+</header>
+
+    {% set has_rows = rows is defined and rows | length > 0 %}
+    {% set display_currency = rows[-1]["currency"] if has_rows else "" %}
+    {% set display_balance = rows[0]["balance"] if has_rows else 0 %}
+    {% set display_new_balance = rows[-1]["new_balance"] if has_rows else 0 %}
+
+    {% set ns = namespace(total=0) %}
+    {% if has_rows %}
+        {% for row in rows %}
+            {% set ns.total = ns.total + (row["expenses"] | float(0)) %}
+        {% endfor %}
+    {% endif %}
+
+    <div class="container">
+        <div class="header">
+            <h1>История трат</h1>
+            <a class="back-link report-link" href="/reports/expenses.pdf">Скачать PDF расходов</a>
+        </div>
+
+        <div class="summary">
+            <div class="card">
+                <div class="card-label">Начальный баланс</div>
+                <div class="card-value">{{ display_balance }} {{ display_currency }}</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Всего потрачено</div>
+                <div class="card-value expense">-{{ ns.total | round(2) }} {{ display_currency }}</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Текущий баланс</div>
+                <div class="card-value balance">{{ display_new_balance }} {{ display_currency }}</div>
+            </div>
+            <div class="card">
+                <div class="card-label">Количество операций</div>
+                <div class="card-value">{{ rows | length if has_rows else 0 }}</div>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            {% if has_rows %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Дата</th>
+                            <th>Название траты</th>
+                            <th>Сумма</th>
+                            <th>Баланс до</th>
+                            <th>Баланс после</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in rows %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ (row["data_of_expenses"] | string)[:19] | replace("T", " ") if row["data_of_expenses"] else "-" }}</td>
+                                <td>{{ row["name_of_expense"] }}</td>
+                                <td class="amount">-{{ row["expenses"] }} {{ row["currency"] }}</td>
+                                <td>{{ row["balance"] }} {{ row["currency"] }}</td>
+                                <td>{{ row["new_balance"] }} {{ row["currency"] }}</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-state">Трат пока нет.</div>
+            {% endif %}
+        </div>
+        <a class="back-link" href="/">Назад на главную</a>
+    </div>
+
+<footer class="site-footer">
+  <span>FINTRACK</span>
+  <div class="footer-links">
+    <a href="/about">О проекте</a>
+    <a href="/">Вернуться на главную</a>
+  </div>
+</footer>
+</body>
+</html>
